@@ -754,8 +754,6 @@ switch ($action) {
                         $byFile[$item['file']][] = $item['src'];
                     }
                 }
-                shell_exec("chown -R root:root /etc/postfix/dynamicmaps* 2>/dev/null");
-
                 foreach ($byFile as $tf => $recordsToAdd) {
                     $tgtPath = "/etc/postfix/$tf";
                     $tgtContent = file_exists($tgtPath) ? file_get_contents($tgtPath) : '';
@@ -765,10 +763,19 @@ switch ($action) {
                     }
                     $tgtContent .= "# --- End Migrated Records ---\n";
                     file_put_contents($tgtPath, $tgtContent);
-                    chown($tgtPath, 'postfix');
-                    chmod($tgtPath, 0644);
+                    chown($tgtPath, 'root');
+                    chgrp($tgtPath, 'root');
+                    $mode = ($tf === 'sasl_passwd') ? 0600 : 0644;
+                    chmod($tgtPath, $mode);
 
                     shell_exec(sprintf("postmap lmdb:%s 2>/dev/null || postmap %s 2>/dev/null || true", escapeshellarg($tgtPath), escapeshellarg($tgtPath)));
+                    foreach (["{$tgtPath}.lmdb", "{$tgtPath}.db"] as $compiledMap) {
+                        if (file_exists($compiledMap)) {
+                            chown($compiledMap, 'root');
+                            chgrp($compiledMap, 'root');
+                            chmod($compiledMap, $mode);
+                        }
+                    }
                     echo " - /etc/postfix/$tf: appended " . count($recordsToAdd) . " records & updated map.\n";
                 }
             }

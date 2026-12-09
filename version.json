@@ -1,9 +1,9 @@
 {
-  "version": "6.0.8",
+  "version": "6.0.9",
   "name": "EFA-NG / MailWatch-NG",
-  "release_date": "2026-10-30",
-  "title": "EFA-NG 6.0.7 Released",
-  "short_description": "MailWatch-NG Filter Builder with AND/OR condition logic selection, interactive connective badges, Match ALL/ANY switcher, isolated grouped SQL generation, and automatic asset cache-busting.",
+  "release_date": "2026-12-09",
+  "title": "EFA-NG 6.0.9 Released",
+  "short_description": "SpamAssassin DNSBL/RBL scoring & Unbound management UI in MailWatch-NG, Postfix hard-RBL disabled by default in favor of SA scoring, Postfix ownership/permissions security hardening, and Add Filter defaults (From / contains).",
   "changelog_url": "https://efa-ng.space.ua/docs/08-changelog",
   "upgrade_command": "dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd",
   "instructions": "Option 1 (Interactive CLI Console): Run 'eFa-Configure' via SSH and select '13) Update System & Packages'. Option 2 (Direct Shell Command): dnf clean all && dnf -y update eFa MailWatch && systemctl reload php-fpm httpd"

@@ -143,9 +143,8 @@ function func_system-restore() {
                           /bin/cp -rf /var/eFa/backup/backup/etc/opendmarc/* /etc/opendmarc
 
                           # Fix ownership
-                          chown -R postfix:postfix /etc/postfix
-                          chown root:root /etc/postfix/dynamicmaps.cf
-                          chown -R root:root /etc/postfix/dynamicmaps.cf.d
+                          chown -R root:root /etc/postfix
+                          chmod 0755 /etc/postfix
                           chown -R opendkim:opendkim /etc/opendkim
                           chown -R opendmarc:opendmarc /etc/opendmarc
 
@@ -158,6 +157,13 @@ function func_system-restore() {
                           postmap /etc/postfix/sender_canonical
                           postmap /etc/postfix/transport
                           postmap /etc/postfix/virtual
+
+                          # Protect TLS private key and SASL credentials
+                          [[ -f /etc/postfix/ssl/smtpd.pem ]] && chmod 0600 /etc/postfix/ssl/smtpd.pem
+                          for sasl_f in /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.lmdb /etc/postfix/sasl_passwd.db; do
+                              [[ -f "$sasl_f" ]] && chown root:root "$sasl_f" && chmod 0600 "$sasl_f"
+                          done
+                          restorecon -R /etc/postfix 2>/dev/null || true
 
                           /bin/cp -rf /var/eFa/backup/backup/etc/sqlgrey/* /etc/sqlgrey
                           /bin/cp -rf /var/eFa/backup/backup/etc/unbound/conf.d/* /etc/unbound/conf.d
@@ -196,6 +202,13 @@ function func_system-restore() {
                           RESTOREDMARCSQLPWD="`grep DMARCSQLPWD /var/eFa/backup/backup/etc/eFa/openDMARC-Config | sed 's/.*://'`"
                           /bin/cp -rf /var/eFa/backup/backup/etc/* /etc
                           /bin/cp -rf /var/eFa/backup/backup/var/* /var
+                          chown -R root:root /etc/postfix
+                          chmod 0755 /etc/postfix
+                          [[ -f /etc/postfix/ssl/smtpd.pem ]] && chmod 0600 /etc/postfix/ssl/smtpd.pem
+                          for sasl_f in /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.lmdb /etc/postfix/sasl_passwd.db; do
+                              [[ -f "$sasl_f" ]] && chmod 0600 "$sasl_f"
+                          done
+                          restorecon -R /etc/postfix 2>/dev/null || true
                       fi
                       cd /var/eFa/backup/backup/sql
                       # Restore SQL databases

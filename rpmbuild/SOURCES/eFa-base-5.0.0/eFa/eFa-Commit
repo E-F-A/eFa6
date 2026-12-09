@@ -836,9 +836,9 @@ if [[ $configcert -eq 1 ]]; then
   cd /etc/pki/tls/certs
   openssl req -newkey rsa:2048 -keyout ../private/localhost.key -nodes -x509 -days 3650 -out localhost.crt -subj "/O=$DOMAINNAME/CN=$HOSTNAME.$DOMAINNAME"
   [ $? -ne 0 ] && exit 1
-  cp localhost.crt /etc/postfix/ssl/smtpd.pem
+  install -o root -g root -m 0600 /dev/null /etc/postfix/ssl/smtpd.pem
   [ $? -ne 0 ] && exit 1
-  cat /etc/pki/tls/private/localhost.key >> /etc/postfix/ssl/smtpd.pem
+  cat localhost.crt /etc/pki/tls/private/localhost.key > /etc/postfix/ssl/smtpd.pem
   [ $? -ne 0 ] && exit 1
   # Move to post init
   #cat /etc/postfix/ssl/dhparam.pem >> /etc/pki/tls/certs/localhost.crt

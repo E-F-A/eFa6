@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for pending EFA-NG DNSBL/RBL configuration updates from MailWatch-NG
+
+[Path]
+PathExists=/var/lib/httpd/efa-dnsbl.pending.json
+Unit=efa-dnsbl-apply.service
+
+[Install]
+WantedBy=multi-user.target

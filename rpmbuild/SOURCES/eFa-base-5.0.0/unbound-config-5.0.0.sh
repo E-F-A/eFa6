@@ -32,10 +32,14 @@ echo "Configuring unbound..."
 # disable validator
 #sed -i "/^\tmodule-config:/ c\\\tmodule-config: \"iterator\"" /etc/unbound/unbound.conf
 
-echo "forward-zone:" > /etc/unbound/conf.d/forwarders.conf
-echo '  name: "."' >> /etc/unbound/conf.d/forwarders.conf
-echo "  forward-addr: 8.8.8.8" >> /etc/unbound/conf.d/forwarders.conf
-echo "  forward-addr: 8.8.4.4" >> /etc/unbound/conf.d/forwarders.conf
+# Use direct root recursion by default (required for Spamhaus/URIBL/SURBL
+# which block public/open DNS forwarders like 8.8.8.8 and 1.1.1.1).
+cat > /etc/unbound/conf.d/forwarders.conf << 'EOF'
+# EFA-NG: Direct root recursion enabled (recommended for DNSBL/RBL)
+# Configure upstream forwarders or private split-DNS zones via MailWatch-NG
+# (Tools & Links -> DNSBL / RBL & Unbound DNS) or /usr/sbin/eFa-DNSBL.
+EOF
+chmod 0644 /etc/unbound/conf.d/forwarders.conf
 
 # Set override to prevent segfault on boot from turning on before networking is ready
 mkdir -p /etc/systemd/system/unbound.service.d

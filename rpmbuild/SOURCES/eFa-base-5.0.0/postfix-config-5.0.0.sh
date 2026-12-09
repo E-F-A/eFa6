@@ -79,7 +79,8 @@ postconf -e "smtpd_forbid_unauth_pipelining = yes"
 postconf -e "smtpd_discard_ehlo_keywords = chunking, silent-discard"
 postconf -e "smtpd_forbid_bare_newline = yes"
 postconf -e "smtpd_forbid_bare_newline_exclusions = \$mynetworks"
-postconf -e "smtpd_client_restrictions = permit_sasl_authenticated, permit_mynetworks, reject_rbl_client zen.spamhaus.org"
+# DNSBL/RBL checks are handled via SpamAssassin scoring by default (managed in MailWatch-NG -> dnsbl.php)
+postconf -e "smtpd_client_restrictions = permit_sasl_authenticated, permit_mynetworks"
 postconf -e "smtpd_relay_restrictions = permit_sasl_authenticated, permit_mynetworks, reject_unauth_destination"
 postconf -e "smtpd_recipient_restrictions = permit_sasl_authenticated, permit_mynetworks, reject_unauth_destination, reject_non_fqdn_recipient, reject_unknown_recipient_domain, check_recipient_access lmdb:/etc/postfix/recipient_access, check_policy_service inet:127.0.0.1:2501, reject_unverified_recipient"
 postconf -e "address_verify_map = lmdb:\$data_directory/verify_cache"
@@ -119,6 +120,7 @@ postmap /etc/postfix/sender_canonical
 postmap /etc/postfix/recipient_canonical
 
 chmod 0600 /etc/postfix/sasl_passwd
+[[ -f /etc/postfix/sasl_passwd.lmdb ]] && chown root:root /etc/postfix/sasl_passwd.lmdb && chmod 0600 /etc/postfix/sasl_passwd.lmdb
 
 echo "pwcheck_method: auxprop">/usr/lib64/sasl2/smtpd.conf
 echo "auxprop_plugin: sasldb">>/usr/lib64/sasl2/smtpd.conf

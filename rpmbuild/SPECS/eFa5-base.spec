@@ -20,7 +20,7 @@
 Name:      eFa-base
 Summary:   eFa-base files rpm
 Version:   5.0.0
-Release:   1.eFa%{?dist}
+Release:   2.eFa%{?dist}
 Epoch:     1
 Group:     Applications/System
 URL:       https://efa-project.org

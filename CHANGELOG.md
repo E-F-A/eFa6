@@ -5,6 +5,30 @@ All notable changes to the EFA-NG (Email Filter Appliance - Next Generation) pro
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.9] - 2026-12-09
+
+### Added
+- **DNSBL / RBL Scoring & Unbound DNS Management (`dnsbl.php` & `/usr/sbin/eFa-DNSBL`)**:
+  - New administrator page in MailWatch-NG (*Tools and Links → DNSBL / RBL & Unbound DNS*) to manage DNSBL/RBL scoring in SpamAssassin, Unbound resolution mode, and optional Postfix/MailScanner RBL checks.
+  - Per-rule enable/disable and point weight tuning for built-in SpamAssassin IP RBLs (`RCVD_IN_SBL`, `RCVD_IN_SBL_CSS`, `RCVD_IN_XBL`, `RCVD_IN_PBL`, `RCVD_IN_BL_SPAMCOP_NET`, `RCVD_IN_PSBL`, `RCVD_IN_MSPIKE_BL`), URI/Domain RBLs (`URIBL_DBL_*`, `URIBL_BLACK`), and DNSWL whitelists (`RCVD_IN_DNSWL_*`) stored in `/etc/mail/spamassassin/99_efa_dnsbl.cf` with automatic `spamassassin --lint` validation and rollback.
+  - Custom SpamAssassin RBL / URIBL rule builder (pre-configured optional templates for Barracuda, SpamRATS Dyna, and SpamEatingMonkey, plus support for arbitrary custom IP/URI blocklists and optional Spamhaus DQS keys).
+  - Built-in live diagnostics (`Test DNSBL / Resolver`) detecting working lists, open-resolver blocks (`127.255.255.254`), and query rate limits (`127.255.255.255`).
+  - Privilege-separated systemd path watcher (`efa-dnsbl-apply.path` / `efa-dnsbl-apply.service`) applying validated changes without granting `sudo` to `apache` and with full SELinux Enforcing compatibility.
+
+### Changed
+- **Postfix Default RBL Policy**:
+  - Disabled hard SMTP-stage `reject_rbl_client zen.spamhaus.org` by default on fresh installs and upgraded default setups so DNSBL/RBL evaluation is handled via SpamAssassin scoring (full MailWatch visibility and quarantine release). When Postfix RBL rejection is explicitly enabled, Spamhaus zones enforce reply code filters (`=127.0.0.[2..11]`) to prevent false rejects on open-resolver error codes.
+- **Unbound Default DNS Mode**:
+  - Switched default Unbound setup from public forwarders (`8.8.8.8`/`8.8.4.4`) to direct root recursion while preserving existing custom `stub-zone` / split-DNS internal zones.
+- **MailWatch-NG Add Filter Form (`filter.inc.php`)**:
+  - Set default Add Filter selection to **Field = From** (`from_address`) and **Condition = contains** (`LIKE`).
+
+### Security
+- **Postfix Configuration Ownership & Credential Permissions**:
+  - Fixed legacy recursive `chown -R postfix:postfix /etc/postfix` in `eFa-Migrate`, `eFa-Migrate-Audit.php`, and `func_systemrestore`; `/etc/postfix` now stays `root:root` (`0755`) preserving Postfix privilege separation and clean `postfix check` output.
+  - Excluded legacy Berkeley DB (`*.db`) maps during `eFa-Migrate` when migrating to EL10 LMDB.
+  - Enforced `0600 root:root` permissions on `/etc/postfix/ssl/smtpd.pem` and `/etc/postfix/sasl_passwd*` (including compiled `.lmdb`) across `eFa-Commit`, `postfix-config`, migration/restore scripts, and `update.sh`.
+
 ## [6.0.8] - 2026-11-26
 
 ### Added

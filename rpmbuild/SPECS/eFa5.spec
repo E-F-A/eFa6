@@ -17,11 +17,11 @@
 # along with this SPEC. If not, see <http://www.gnu.org/licenses/>.
 #-----------------------------------------------------------------------------#
 
-%define releasenum 12
+%define releasenum 1
 
 Name:      eFa
 Summary:   eFa Maintenance rpm
-Version: 6.0.8
+Version: 6.0.9
 Release:   %{releasenum}.eFa%{?dist}
 Group:     Applications/System
 URL:       https://efa-ng.space.ua
@@ -433,6 +433,10 @@ mkdir -p $RPM_BUILD_ROOT%{_sbindir}
 mv eFa/lib-eFa-Configure/* $RPM_BUILD_ROOT%{_localstatedir}/eFa/lib/eFa-Configure
 mv eFa/eFa-Configure $RPM_BUILD_ROOT%{_sbindir}
 [ -f eFa/eFa-Firewall ] && mv eFa/eFa-Firewall $RPM_BUILD_ROOT%{_sbindir}
+[ -f eFa/eFa-DNSBL ] && mv eFa/eFa-DNSBL $RPM_BUILD_ROOT%{_sbindir}
+mkdir -p $RPM_BUILD_ROOT%{_unitdir}
+[ -f eFa/efa-dnsbl-apply.path ] && mv eFa/efa-dnsbl-apply.path $RPM_BUILD_ROOT%{_unitdir}/efa-dnsbl-apply.path
+[ -f eFa/efa-dnsbl-apply.service ] && mv eFa/efa-dnsbl-apply.service $RPM_BUILD_ROOT%{_unitdir}/efa-dnsbl-apply.service
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/eFa
 [ -f eFa/firewall.conf.default ] && mv eFa/firewall.conf.default $RPM_BUILD_ROOT%{_sysconfdir}/eFa/firewall.conf.default
 
@@ -563,6 +567,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_localstatedir}/eFa/lib/eFa-Configure
 %attr(0755, root, root) %{_sbindir}/eFa-Configure
 %attr(0755, root, root) %{_sbindir}/eFa-Firewall
+%attr(0755, root, root) %{_sbindir}/eFa-DNSBL
+%attr(0644, root, root) %{_unitdir}/efa-dnsbl-apply.path
+%attr(0644, root, root) %{_unitdir}/efa-dnsbl-apply.service
 %config(noreplace) %attr(0640, root, root) %{_sysconfdir}/eFa/firewall.conf.default
 %attr(0755, root, root) %{_sbindir}/eFa-Monitor-cron
 %config(noreplace) %{_sysconfdir}/sysconfig/eFa-Monitor

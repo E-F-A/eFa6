@@ -100,6 +100,16 @@ execcmd
 cmd='usermod -a -G mtagroup,postfix apache'
 execcmd
 
+# Ensure /etc/postfix ownership and protect TLS private key & SASL credentials
+if [[ -d /etc/postfix ]]; then
+    find /etc/postfix -user postfix -exec chown root:root {} + 2>/dev/null || true
+    chmod 0755 /etc/postfix 2>/dev/null || true
+    [[ -f /etc/postfix/ssl/smtpd.pem ]] && chown root:root /etc/postfix/ssl/smtpd.pem && chmod 0600 /etc/postfix/ssl/smtpd.pem
+    for sasl_f in /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.lmdb /etc/postfix/sasl_passwd.db; do
+        [[ -f "$sasl_f" ]] && chown root:root "$sasl_f" && chmod 0600 "$sasl_f"
+    done
+fi
+
 # Allow digitally signed documents (DocNet, SED, KEP, p7s, asice)
 if [ -f /etc/MailScanner/filename.rules.conf ] && ! grep -q '\.p7s\.pdf' /etc/MailScanner/filename.rules.conf; then
     sed -i '/Deny all other double file extensions/i # Allow digitally signed documents (DocNet, SED)\nallow\t\\.(pdf|docx?|xlsx?|xml)\\.(p7s|asice?)$\t-\t-\nallow\t\\.(p7s|asice?)\\.(pdf|docx?|xlsx?|xml)$\t-\t-\nallow\t\\.p7s$\t-\t-\n' /etc/MailScanner/filename.rules.conf 2>/dev/null || true
@@ -134,6 +144,24 @@ if [[ -z $(grep smtpd_forbid_bare_newline /etc/postfix/main.cf) ]]; then
     execcmd
     cmd='postconf -e "smtpd_forbid_bare_newline_exclusions = \$mynetworks"'
     execcmd
+fi
+
+# Guard Postfix Spamhaus ZEN RBL against open-resolver error codes (127.255.255.254/255)
+if command -v postconf >/dev/null 2>&1; then
+    _cur_client_r=$(postconf -h smtpd_client_restrictions 2>/dev/null)
+    if echo "$_cur_client_r" | grep -qE 'reject_rbl_client[[:space:]]+zen\.spamhaus\.org([[:space:]]*,|[[:space:]]*$)'; then
+        _new_client_r=$(echo "$_cur_client_r" | sed -E 's/reject_rbl_client[[:space:]]+zen\.spamhaus\.org([[:space:]]*,|[[:space:]]*$)/reject_rbl_client zen.spamhaus.org=127.0.0.[2..11]\1/g')
+        postconf -e "smtpd_client_restrictions = $_new_client_r"
+    fi
+fi
+
+# Initialize eFa-DNSBL (Unbound direct RBL recursion + MailWatch-NG apply watcher)
+if [[ -x /usr/sbin/eFa-DNSBL ]]; then
+    /usr/sbin/eFa-DNSBL --init-defaults >/dev/null 2>&1 || true
+fi
+if [[ -f /usr/lib/systemd/system/efa-dnsbl-apply.path ]]; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemctl enable --now efa-dnsbl-apply.path >/dev/null 2>&1 || true
 fi
 
 if [[ ! -e /etc/sysconfig/eFa-Daily-DMARC ]]; then
