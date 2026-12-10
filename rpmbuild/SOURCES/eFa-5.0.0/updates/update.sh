@@ -204,12 +204,25 @@ if [[ ! -h /etc/mail/spamassassin/mailscanner.cf ]]; then
     fi
     cmd='ln -s /etc/mail/spamassassin/mailscanner.cf /etc/MailScanner/spamassassin.conf'
     execcmd
-    SAUSERSQLPWD="`grep SAUSERSQLPWD /var/eFa/backup/backup/etc/eFa/SA-Config | sed 's/.*://'`"
-    cmd="sed -i \"/^bayes_sql_password/ c\bayes_sql_password              $SAUSERSQLPWD\" /etc/MailScanner/spamassassin.conf"
-    execcmd
-    cmd="sed -i \"/^    user_awl_sql_password/ c\    user_awl_sql_password           $SAUSERSQLPWD\" /etc/MailScanner/spamassassin.conf"
-    execcmd
+    SAUSERSQLPWD="`grep ^SAUSERSQLPWD: /etc/eFa/SA-Config 2>/dev/null | cut -d: -f2-`"
+    if [[ -n "$SAUSERSQLPWD" ]]; then
+      cmd="sed -i \"/^bayes_sql_password/ c\bayes_sql_password              $SAUSERSQLPWD\" /etc/MailScanner/spamassassin.conf"
+      execcmd
+      cmd="sed -i \"/^    user_awl_sql_password/ c\    user_awl_sql_password           $SAUSERSQLPWD\" /etc/MailScanner/spamassassin.conf"
+      execcmd
+    fi
     SAUSERSQLPWD=
+  fi
+fi
+
+# Repair blank bayes_sql_password caused by legacy eFa5 update.sh path typo
+if [[ -f /etc/MailScanner/spamassassin.conf && -f /etc/eFa/SA-Config ]]; then
+  if grep -qE '^bayes_sql_password[[:space:]]*$' /etc/MailScanner/spamassassin.conf; then
+    _SA_PWD=$(grep '^SAUSERSQLPWD:' /etc/eFa/SA-Config | cut -d: -f2-)
+    if [[ -n "$_SA_PWD" ]]; then
+      sed -i "s|^bayes_sql_password[[:space:]]*$|bayes_sql_password              $_SA_PWD|" /etc/MailScanner/spamassassin.conf
+    fi
+    _SA_PWD=
   fi
 fi
 

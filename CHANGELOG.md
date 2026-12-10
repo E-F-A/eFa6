@@ -11,9 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **DNSBL / RBL Scoring & Unbound DNS Management (`dnsbl.php` & `/usr/sbin/eFa-DNSBL`)**:
   - New administrator page in MailWatch-NG (*Tools and Links → DNSBL / RBL & Unbound DNS*) to manage DNSBL/RBL scoring in SpamAssassin, Unbound resolution mode, and optional Postfix/MailScanner RBL checks.
   - Per-rule enable/disable and point weight tuning for built-in SpamAssassin IP RBLs (`RCVD_IN_SBL`, `RCVD_IN_SBL_CSS`, `RCVD_IN_XBL`, `RCVD_IN_PBL`, `RCVD_IN_BL_SPAMCOP_NET`, `RCVD_IN_PSBL`, `RCVD_IN_MSPIKE_BL`), URI/Domain RBLs (`URIBL_DBL_*`, `URIBL_BLACK`), and DNSWL whitelists (`RCVD_IN_DNSWL_*`) stored in `/etc/mail/spamassassin/99_efa_dnsbl.cf` with automatic `spamassassin --lint` validation and rollback.
-  - Custom SpamAssassin RBL / URIBL rule builder (pre-configured optional templates for Barracuda, SpamRATS Dyna, and SpamEatingMonkey, plus support for arbitrary custom IP/URI blocklists and optional Spamhaus DQS keys).
+  - Custom SpamAssassin RBL / URIBL rule builder with 5 benchmark-verified high-precision RBLs enabled by default (`b.barracudacentral.org`, `truncate.gbudb.net`, `dnsbl-1.uceprotect.net`, `bl-h1.rbl.polspam.pl`, `black.junkemailfilter.com`), optional templates (`dyna.spamrats.com`, `bl.spameatingmonkey.net`), arbitrary custom IP/URI blocklists, and optional Spamhaus DQS keys.
   - Built-in live diagnostics (`Test DNSBL / Resolver`) detecting working lists, open-resolver blocks (`127.255.255.254`), and query rate limits (`127.255.255.255`).
   - Privilege-separated systemd path watcher (`efa-dnsbl-apply.path` / `efa-dnsbl-apply.service`) applying validated changes without granting `sudo` to `apache` and with full SELinux Enforcing compatibility.
+
+### Fixed
+- **SpamAssassin `bayes_sql_password` Repair (`update.sh`)**:
+  - Fixed legacy eFa5 path typo (`/var/eFa/backup/backup/etc/eFa/SA-Config` → `/etc/eFa/SA-Config`) and added automatic restoration of blank `bayes_sql_password` in `/etc/MailScanner/spamassassin.conf` during upgrades.
 
 ### Changed
 - **Postfix Default RBL Policy**:

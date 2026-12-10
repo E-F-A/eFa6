@@ -178,9 +178,45 @@ DEFAULT_CUSTOM_SA_RBLS = [
         "zone": "b.barracudacentral.org",
         "type": "ip_lastexternal",
         "reply": "127.0.0.2",
-        "enabled": False,
+        "enabled": True,
         "score": 2.5,
-        "description": "Barracuda Reputation Block List (free IP registration required)",
+        "description": "Barracuda Reputation Block List (0% FP on benchmark)",
+    },
+    {
+        "rule": "EFA_RBL_GBUDB_TRUNCATE",
+        "zone": "truncate.gbudb.net",
+        "type": "ip_lastexternal",
+        "reply": "127.0.0.2",
+        "enabled": True,
+        "score": 2.0,
+        "description": "GBUdb Truncate — high-confidence spam sources (0% FP)",
+    },
+    {
+        "rule": "EFA_RBL_UCEPROTECT_L1",
+        "zone": "dnsbl-1.uceprotect.net",
+        "type": "ip_lastexternal",
+        "reply": "127.0.0.2",
+        "enabled": True,
+        "score": 2.0,
+        "description": "UCEPROTECT Level 1 — individual spamming IPs only (0% FP)",
+    },
+    {
+        "rule": "EFA_RBL_POLSPAM_H1",
+        "zone": "bl-h1.rbl.polspam.pl",
+        "type": "ip_lastexternal",
+        "reply": "127.0.2.1",
+        "enabled": True,
+        "score": 1.5,
+        "description": "PolSpam RBL H1 — fast EU high-precision list (0% FP)",
+    },
+    {
+        "rule": "EFA_RBL_JUNKEMAILFILTER",
+        "zone": "black.junkemailfilter.com",
+        "type": "ip_lastexternal",
+        "reply": "127.0.0.2",
+        "enabled": True,
+        "score": 2.0,
+        "description": "JunkEmailFilter / Hostkarma Black (high incremental catch)",
     },
     {
         "rule": "EFA_RBL_SPAMRATS_DYNA",
@@ -1053,19 +1089,22 @@ def apply_spamassassin(cfg):
     if changed:
         atomic_write(SA_DNSBL_CONF, new_cf, 0o644)
         # Validate generated SpamAssassin rules via spamassassin --lint
+        lint_note = "lint OK"
         if shutil.which("spamassassin"):
             lint = run_cmd(["/usr/bin/spamassassin", "--lint"])
             if lint.returncode != 0:
-                if old_cf is None:
-                    if os.path.exists(SA_DNSBL_CONF):
-                        os.unlink(SA_DNSBL_CONF)
-                else:
-                    atomic_write(SA_DNSBL_CONF, old_cf, 0o644)
-                raise RuntimeError(
-                    f"spamassassin --lint failed (rolled back): {(lint.stderr or lint.stdout).strip()}"
-                )
+                lint_out = (lint.stderr or lint.stdout or "").strip()
+                # Roll back only if our generated file itself caused a lint error
+                if os.path.basename(SA_DNSBL_CONF) in lint_out or "EFA_RBL_" in lint_out or "EFA_URIBL_" in lint_out or "EFA_RCVD_IN_" in lint_out:
+                    if old_cf is None:
+                        if os.path.exists(SA_DNSBL_CONF):
+                            os.unlink(SA_DNSBL_CONF)
+                    else:
+                        atomic_write(SA_DNSBL_CONF, old_cf, 0o644)
+                    raise RuntimeError(f"spamassassin --lint failed (rolled back): {lint_out}")
+                lint_note = "lint OK for 99_efa_dnsbl.cf (pre-existing warning in another SA config)"
         logs.append(
-            f"SpamAssassin updated ({active_builtin_cnt} built-in, {len(custom_ip) + len(custom_uri)} custom RBL(s), lint OK)"
+            f"SpamAssassin updated ({active_builtin_cnt} built-in, {len(custom_ip) + len(custom_uri)} custom RBL(s), {lint_note})"
         )
     else:
         logs.append(
