@@ -5,6 +5,17 @@ All notable changes to the EFA-NG (Email Filter Appliance - Next Generation) pro
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.9-3] - 2026-12-14
+
+### Fixed
+- **MailWatch-NG Allowlist / Blocklist (`lists.php`, `functions.php`)**:
+  - Fixed regression where `deepSanitizeInput($_POST['submit'], 'listsubmit')` / `deepSanitizeInput($_GET['submit'], 'listsubmit')` returned `false` (unknown sanitizer type), silently preventing adding, deleting, and bulk-deleting Allowlist/Blocklist rules.
+  - Added `bulk_delete` to `validateInput(..., 'listsubmit')` and fixed Admin `scope_type = global` handling so hidden `to`/`domain` values no longer override global scope.
+- **DCC SELinux & `adcc.service` on EL10 (AlmaLinux 10 / Rocky 10 / CentOS Stream 10)**:
+  - Updated `eFa10.te` (`v1.0.35`) and `efa_dcc_el10.cil` to allow `dccifd_t` `capability { chown fowner }` and `httpd_sys_script_t` access to `/var/dcc/dccifd` (`dccifd_var_run_t` / `dccifd_t`), eliminating remaining SELinux AVC denials under `Enforcing`.
+  - Added `SuccessExitStatus=95` to `adcc.service` (both fresh installs via `dcc-config-5.0.0.sh` and upgrades via `update.sh`) so `systemctl stop/restart adcc` exits cleanly without `Failed with result 'exit-code'`.
+  - Replaced `which` with POSIX `command -v` in DCC SELinux setup blocks (`dcc-config-5.0.0.sh`, `update.sh`).
+
 ## [6.0.9] - 2026-12-09
 
 ### Added

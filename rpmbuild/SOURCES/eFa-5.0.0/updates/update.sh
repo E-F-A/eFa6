@@ -123,7 +123,7 @@ if [ -f /etc/MailScanner/archives.filename.rules.conf ] && ! grep -q '\.p7s' /et
 fi
 
 # DCC SELinux file contexts
-if which getenforce >/dev/null 2>&1 && [ "$(getenforce)" != "Disabled" ] && which semanage >/dev/null 2>&1; then
+if command -v getenforce >/dev/null 2>&1 && [ "$(getenforce)" != "Disabled" ] && command -v semanage >/dev/null 2>&1; then
     semanage fcontext -a -t initrc_exec_t '/var/dcc/libexec/rcDCC' 2>/dev/null || true
     semanage fcontext -a -t initrc_exec_t '/var/dcc/libexec/start-.*' 2>/dev/null || true
     semanage fcontext -a -t initrc_exec_t '/var/dcc/libexec/stop-.*' 2>/dev/null || true
@@ -132,6 +132,12 @@ if which getenforce >/dev/null 2>&1 && [ "$(getenforce)" != "Disabled" ] && whic
     semanage fcontext -a -t dcc_dbclean_exec_t '/var/dcc/libexec/dbclean' 2>/dev/null || true
     semanage fcontext -a -t dccifd_var_run_t '/var/dcc/dccifd' 2>/dev/null || true
     restorecon -Rv /var/dcc /var/spool/MailScanner/quarantine 2>/dev/null || true
+fi
+
+# Ensure adcc.service treats dccifd clean shutdown exit code 95 as success
+if [ -f /lib/systemd/system/adcc.service ] && ! grep -q '^SuccessExitStatus=' /lib/systemd/system/adcc.service; then
+    sed -i '/^RemainAfterExit=yes$/a SuccessExitStatus=95' /lib/systemd/system/adcc.service 2>/dev/null || true
+    systemctl daemon-reload >/dev/null 2>&1 || true
 fi
 
 if [[ -z $(grep smtpd_forbid_bare_newline /etc/postfix/main.cf) ]]; then

@@ -1,5 +1,5 @@
 
-module eFa 1.0.34;
+module eFa 1.0.35;
 
 type mailwatchsql_etc_t;
 type sqlgreysql_etc_t;
@@ -345,6 +345,8 @@ allow httpd_sys_script_t dcc_var_t:dir { getattr search write add_name remove_na
 allow httpd_sys_script_t dcc_var_t:sock_file { getattr write };
 allow httpd_sys_script_t dcc_var_t:file { getattr create open lock rename unlink read write };
 allow httpd_sys_script_t dcc_client_map_t:file { getattr open read write lock map };
+allow httpd_sys_script_t dccifd_var_run_t:sock_file { getattr write };
+allow httpd_sys_script_t dccifd_t:unix_stream_socket connectto;
 allow httpd_sys_script_t self:capability { setgid setuid chown dac_override dac_read_search sys_resource fsetid fowner audit_write };
 allow httpd_sys_script_t self:netlink_audit_socket { create write nlmsg_relay read };
 allow httpd_sys_script_t self:process setrlimit;
@@ -464,7 +466,7 @@ allow named_t self:capability { net_raw };
 
 #============= dccifd_t ============
 allow dccifd_t self:process setpgid;
-allow dccifd_t self:capability dac_override;
+allow dccifd_t self:capability { dac_override chown fowner };
 allow dccifd_t dcc_client_map_t:file map;
 allow dccifd_t dcc_var_t:file map;
 allow dccifd_t dccifd_var_run_t:file map;
