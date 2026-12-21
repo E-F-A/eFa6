@@ -5,6 +5,22 @@ All notable changes to the EFA-NG (Email Filter Appliance - Next Generation) pro
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.10] - 2026-12-21
+
+### Added
+- **DMARC Aggregate Report Analyzer (`dmarc_analyzer.php`, `dmarc_parser.inc.php`)**:
+  - Built-in RFC 7489 DMARC aggregate report parser and interactive HTML report generator accessible from *Tools and Links → DMARC Report Analyzer* (Administrators & Domain Administrators).
+  - Supports uploading single or multiple `.xml`, `.gz`, `.xml.gz`, and `.zip` files via standard file-picker input and drag-and-drop (includes pure-PHP ZIP/GZIP extraction with zero extra PHP extension dependencies and strict XXE / zip-bomb protection).
+  - **Automatic Detection in `detail.php` & `viewmail.php`**: Incoming messages with `Report Domain:` / `Report-ID:` subjects automatically display a **`📊 Analyze DMARC Report`** button in `detail.php` (Subject row & quarantine table) and next to candidate `.xml`/`.gz`/`.zip` attachments in `viewmail.php`.
+  - **Recent DMARC Reports & Multi-Report Merge**: Lists recent DMARC report messages from `maillog` (scoped by user permissions) with one-click analysis and multi-select merging into a combined summary report.
+  - **Rich HTML Report & Exports**: KPI summary cards, pass/fail progress bar, published policy overview, GeoIP/ASN/PTR enrichment, live filtering/search, collapsible Raw XML viewer, CSV export, Print/PDF styles, and **Download Standalone HTML Report** for sharing.
+
+### Fixed
+- **Multi-Header `Authentication-Results` Parsing (`functions.php`)**:
+  - Removed premature `break;` in `parse_email_auth_results()` so `SPF`, `DKIM`, and `DMARC` statuses are properly aggregated across separate trusted `Authentication-Results:` headers emitted by OpenDMARC and OpenDKIM.
+- **Report Filter Whitespace Trimming (`filter.inc.php`)**:
+  - `Filter::Add()` now automatically trims leading and trailing whitespace (including non-breaking spaces from copy-paste), preventing empty search results caused by stray spaces (e.g. `"example.com "`).
+
 ## [6.0.9-3] - 2026-12-14
 
 ### Fixed
