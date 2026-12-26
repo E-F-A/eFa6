@@ -28,7 +28,7 @@ Summary:       MailWatch Web Front-End for MailScanner (EFA-NG Fork)
 Name:          MailWatch
 Version:       6.0.10
 Epoch:         1
-Release:       1.eFa%{?dist}
+Release:       2.eFa%{?dist}
 License:       GNU GPL v2
 Group:         Applications/Utilities
 URL:           https://github.com/kit400/MailWatch-NG
@@ -87,6 +87,8 @@ install -m 0644 systemd/milter_relay.service %{buildroot}%{_unitdir}/milter_rela
 
 mkdir -p %{buildroot}%{_localstatedir}/www/html
 cp -a mailscanner %{buildroot}%{_localstatedir}/www/html/mailscanner
+# Keep mailwatch_version() strictly synchronized with RPM %{version}
+sed -i -E "/function mailwatch_version\(\)/,/\}/ s/return '[0-9][^']*';/return '%{version}';/" %{buildroot}%{_localstatedir}/www/html/mailscanner/functions.php
 mv %{buildroot}%{_localstatedir}/www/html/mailscanner/conf.php.example %{buildroot}%{_localstatedir}/www/html/mailscanner/conf.php
 rm -rf %{buildroot}%{_localstatedir}/www/html/mailscanner/docs
 
@@ -113,6 +115,7 @@ chmod 0775 %{_localstatedir}/www/html/mailscanner/temp 2>/dev/null || true
 # Set permissions and SELinux context for cache directory outside document root (MW-05)
 mkdir -p %{_localstatedir}/cache/mailwatch/dash_cache 2>/dev/null || true
 chown -R apache:apache %{_localstatedir}/cache/mailwatch 2>/dev/null || true
+rm -f %{_localstatedir}/cache/mailwatch/version_check_cache.json 2>/dev/null || true
 chmod 0770 %{_localstatedir}/cache/mailwatch %{_localstatedir}/cache/mailwatch/dash_cache 2>/dev/null || true
 semanage fcontext -a -t httpd_cache_t "%{_localstatedir}/cache/mailwatch(/.*)?" 2>/dev/null || true
 restorecon -R %{_localstatedir}/cache/mailwatch 2>/dev/null || true
